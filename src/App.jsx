@@ -71,6 +71,17 @@ export default function App() {
   const visit = href => { history.pushState(null, '', href); sync() }
   const go = id => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); else visit(`/#${id}`) }
   useEffect(() => { addEventListener('popstate', sync); return () => removeEventListener('popstate', sync) })
+  useEffect(() => {
+    // Fade each lazy image in once it is on screen and decoded.
+    const io = new IntersectionObserver(entries => entries.forEach(({ isIntersecting, target }) => {
+      if (!isIntersecting) return
+      io.unobserve(target)
+      const reveal = () => { target.dataset.in = '1' }
+      target.decode().then(reveal, reveal)
+    }))
+    document.querySelectorAll('img[loading=lazy]:not([data-in])').forEach(img => io.observe(img))
+    return () => io.disconnect()
+  })
   useEffect(() => { dialog.current.close() }, [url])
   useEffect(() => {
     document.title = SEO[cat ? (cat === 'all' ? '/collections' : `/collections/${cat}`) : '/'][0]
