@@ -8,9 +8,12 @@
 - Get permission from the people shown, including for any children’s photos.
 
 ## Deploy with Git
-    git init && git add . && git commit -m "Site"
-    git branch -M main && git remote add origin <your-repo-url> && git push -u origin main
-In Cloudflare: Workers & Pages > create a Pages project > connect the repo. Build command `npm run build`, output `dist`.
+Push to GitHub, then connect the repo in Cloudflare (Workers & Pages).
+Build command `npm run build`, deploy command `npx wrangler deploy`.
+
+## Deploy with Wrangler
+    npx wrangler login
+    npm run build && npx wrangler deploy
 
 ## Deploy with Wrangler
     npx wrangler login
