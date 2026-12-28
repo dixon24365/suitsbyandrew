@@ -6,7 +6,7 @@ globalThis.matchMedia = () => ({ matches: false })
 const { render, SITE, SEO, STUDIO } = await import('./dist-ssr/prerender.js')
 const template = readFileSync('dist/index.html', 'utf8')
 const esc = s => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
-const business = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ClothingStore', name: 'Suits by Andrew', url: SITE, image: `${SITE}/images/og.jpg`, telephone: STUDIO.phone, email: STUDIO.email, address: { '@type': 'PostalAddress', streetAddress: 'Equatorial Mall, Room 285, Bombo Road', addressLocality: 'Kampala', addressCountry: 'UG' }, sameAs: ['https://www.instagram.com/suits_by_andrew/'] })
+const business = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ClothingStore', name: 'Suits by Andrew', url: SITE, image: `${SITE}/images/og.jpg`, telephone: STUDIO.phone, email: STUDIO.email, address: { '@type': 'PostalAddress', streetAddress: 'Equatorial Shopping Mall, Level 2, Room 285, Bombo Road', addressLocality: 'Kampala', addressCountry: 'UG' }, openingHours: ['Mo-Fr 08:30-19:00', 'Sa 10:00-20:00'], sameAs: ['https://www.instagram.com/suits_by_andrew/'] })
 for (const [path, [title, text]] of Object.entries(SEO)) {
   globalThis.location.pathname = path
   const url = SITE + (path === '/' ? '/' : path)
