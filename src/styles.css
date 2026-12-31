@@ -117,3 +117,6 @@ nav.light:not(.others):not(.solid){color:var(--ink);text-shadow:none}nav.light:n
 /* Collection cards: one swipeable row */
 .cards{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:72%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0;padding-bottom:4px}.cards a{scroll-snap-align:start}.cards .arrow{display:none}.tilewrap .arrow{top:40%}
 @media(min-width:700px){.cards{grid-template-columns:none;grid-auto-columns:340px}}
+/* Slimmer arrows, smaller on phones */
+.arrow{width:44px;height:56px;filter:drop-shadow(0 0 3px #000a)}.arrow svg{width:36px;height:36px}@media(max-width:699px){.arrow{width:44px;height:44px}.arrow svg{width:28px;height:28px}}
+@media(min-width:800px){.tilewrap .arrow{display:none}.cards{grid-auto-columns:calc((100% - 42px)/4)}}

@@ -50,6 +50,7 @@ export default function App() {
   const [menu, setMenu] = useState(false), [spot, setSpot] = useState(0)
   const [url, setUrl] = useState(location.pathname + location.hash), [solid, setSolid] = useState(false), [open, setOpen] = useState(null)
   const [form, setForm] = useState({ name: '', contact: '', section: 'Gentlemen', date: '', notes: '' }), [dossier, setDossier] = useState(''), [copied, setCopied] = useState('')
+  const [tab, setTab] = useState(null)
   const dialog = useRef(null), rail = useRef(null)
   const [swatch, setSwatch] = useState(0)
   const [auto] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches), [held, setHeld] = useState(false)
@@ -68,7 +69,12 @@ export default function App() {
   const show = p => { setOpen(p); dialog.current.showModal() }
   const [path, hash] = url.split('#')
   const match = path.match(/^\/collections(?:\/(\w+))?\/?$/), cat = match && match[1] !== 'all' && PAGES[match[1]] ? match[1] : null, page = cat && PAGES[cat]
-  const sync = () => { setUrl(location.pathname + location.hash); setMenu(false) }
+  const sync = () => { setUrl(location.pathname + location.hash); setMenu(false); setTab(null) }
+  // Gentlemen and Ladies pages hold the galleries, grouped by occasion.
+  const who = cat === 'gents' ? 'm' : cat === 'ladies' ? 'f' : null
+  const mine = WORK.filter(w => w.g === who || w.g === 'b')
+  const groups = who ? [cat, 'wed', 'grad', 'culture', 'uniform'].filter(k => mine.some(w => w.cat === k)) : []
+  const group = groups.includes(tab) ? tab : groups[0]
   const visit = href => { history.pushState(null, '', href); sync() }
   const go = id => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); else visit(`/#${id}`) }
   useEffect(() => { addEventListener('popstate', sync); return () => removeEventListener('popstate', sync) })
@@ -111,6 +117,9 @@ export default function App() {
         <section><div className="intro">{page.text.map(t => <p key={t}>{t}</p>)}</div>
           {page.more?.map(([h, paras], i) => { const pics = WORK.filter(w => w.cat === cat && w.id !== page.cover), pic = pics[i % pics.length]; return <article className="chapter" key={h}>{pic && <img src={`/images/work/${pic.id}.webp`} alt={`${h}: ${pic.name}`} loading="lazy"/>}<div><h2>{h}</h2>{paras.map(x => <p key={x}>{x}</p>)}</div></article> })}
           {cat === 'wed' && <div className="packs"><h2>Wedding packages</h2><div className="three">{PACKAGES.map(([n, price, what]) => <article key={n} className="card"><h3>{n} package</h3><p className="price">{price}</p><p>{what}</p><a className="btn" href={wa(`Hello, I am interested in the ${n} wedding package (${price}).`)} target="_blank" rel="noreferrer">Ask about {n}</a></article>)}</div></div>}
+          {who && <div id="gallery"><h2 className="work-title">The gallery</h2>
+            <div className="row tabs" role="group" aria-label="Occasion">{groups.map(k => <button key={k} aria-pressed={group === k} onClick={() => setTab(k)}>{k === 'gents' ? 'Suits & Tuxedos' : k === 'ladies' ? 'Suits & Blazers' : CATS[k]}</button>)}</div>
+            <div className="grid">{mine.filter(w => w.cat === group).map(p => <button key={p.id} className="card piece" onClick={() => show(p)}><Photo p={p}/><span className="serif">{p.name}</span></button>)}</div></div>}
           <div className="intro"><p><b>Good to know:</b> {page.tip}</p>{book}</div>
           <nav aria-label="Other collections" className="others">{Object.entries(PAGES).filter(([k]) => k !== cat && k !== 'all').map(([k, p]) => <a key={k} href={`/collections/${k}`}>{p.title}</a>)}</nav></section>
       </> : <>
@@ -127,7 +136,7 @@ export default function App() {
         <div className="spot" onPointerEnter={e => e.pointerType === 'mouse' && setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}><button className="plain" onClick={() => show(s)} aria-label={`Open ${s.name}`}><Photo key={s.id} p={s}/></button><div><p className="script">{CATS[s.cat]}</p><h3 className="serif">{s.name}</h3><p>{s.note}</p><Pager n={FEATURED.length} at={spot} set={setSpot} label="Spotlight"/></div></div>
         </section>
       <section id="collections"><div className="intro"><p className="script">The collections</p><h2>Crafting luxury, tailoring confidence</h2><p>Choose an occasion and read how we dress it.</p></div>
-        <div className="tilewrap">{[[-1, 'prev', 'Previous collections', 'M15 4 7 12l8 8'], [1, 'next', 'More collections', 'M9 4l8 8-8 8']].map(([way, side, label, d]) => <button key={side} className={`arrow ${side}`} aria-label={label} onClick={() => rail.current.scrollBy({ left: way * rail.current.clientWidth * .7, behavior: 'smooth' })}><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d}/></svg></button>)}
+        <div className="tilewrap">{[[-1, 'prev', 'Previous collections', 'M15 4 7 12l8 8'], [1, 'next', 'More collections', 'M9 4l8 8-8 8']].map(([way, side, label, d]) => <button key={side} className={`arrow ${side}`} aria-label={label} onClick={() => rail.current.scrollBy({ left: way * rail.current.clientWidth * .7, behavior: 'smooth' })}><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d}/></svg></button>)}
         <div className="cards" ref={rail}>{[['wed', 'Wedding Suits', 68], ['grad', 'Graduation', 41], ['culture', 'Kwanjula & Culture', 9], ['uniform', 'Corporate Uniforms', 104]].map(([k, t, id]) => <a key={k} href={`/collections/${k}`}><span><img src={`/images/work/${id}.webp`} alt={t} loading="lazy"/></span><strong>{t}</strong><em>Explore →</em></a>)}</div></div></section>
       <section id="cloth"><Head script="Craft and cloth" title="What sits under the surface"/><div className="two"><ul className="pillars">{[['Floating horsehair canvas','Moves with you and keeps its shape.'],['Individual drafting','No stock sizes.'],['Hand-padstitched lapels','A soft roll that lasts.'],['Surgeon cuffs','Working buttonholes at the sleeve.']].map(([t, d]) => <li key={t}><b>{t}</b> {d}</li>)}</ul>
         <div><img className="preview" src={`/images/fabrics/${CLOTHS[swatch][0]}.webp`} alt={`Fabric swatch book: ${CLOTHS[swatch][1]}`} loading="lazy"/><div className="row">{CLOTHS.map(([id, t], i) => <button key={id} className="dot" style={{ backgroundImage: `url(/images/fabrics/${id}.webp)` }} aria-label={t} aria-pressed={i === swatch} onClick={() => setSwatch(i)}/>)}</div><h3 className="serif">{CLOTHS[swatch][1]}</h3><p>{CLOTHS[swatch][2]}</p></div></div></section>
